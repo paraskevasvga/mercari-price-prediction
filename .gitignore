@@ -1,0 +1,23 @@
+# Python cache αρχεία (σκουπίδια που δημιουργεί η Python)
+__pycache__/
+*.pyc
+
+# Τοπικά virtual environments ή secrets (.env)
+.venv/
+.env
+
+# Jupyter notebook checkpoints (αχρείαστα στο repo)
+.ipynb_checkpoints/
+
+# Δεδομένα & μοντέλα: βαριά / ιδιωτικά → να ΜΗΝ ανέβουν στο GitHub
+data/raw/
+data/processed/
+models/
+
+# Παράγωγα αρχείων (formats από αποθήκευση)
+*.feather
+*.parquet
+
+# Σκουπίδια λειτουργικού συστήματος
+.DS_Store
+Thumbs.db
