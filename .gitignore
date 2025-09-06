@@ -12,7 +12,8 @@ __pycache__/
 # Δεδομένα & μοντέλα: βαριά / ιδιωτικά → να ΜΗΝ ανέβουν στο GitHub
 data/raw/
 data/processed/
-models/
+models/*
+!models/ensemble_weights.json
 
 # Παράγωγα αρχείων (formats από αποθήκευση)
 *.feather
@@ -21,3 +22,23 @@ models/
 # Σκουπίδια λειτουργικού συστήματος
 .DS_Store
 Thumbs.db
+
+# Python virtual environments (διάφορες ονομασίες)
+venv/
+env/
+
+# Checkpoints από PyTorch / Hugging Face
+*.pt
+*.bin
+*.safetensors
+
+# Joblib ( να μην ανεβουν τα εκπαιδευμένα μοντέλα)
+*.joblib
+
+# Logs
+logs/
+*.log
+
+# Cache από Hugging Face
+huggingface/
+.cache/

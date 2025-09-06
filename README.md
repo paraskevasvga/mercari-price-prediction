@@ -1,19 +1,54 @@
-# Product Price Prediction (mini-ensemble)
+# Mercari Price Prediction with ML + LLM (Fine-tuned LLaMA)
 
-Μικρό project: πρόβλεψη τιμής προϊόντος από κείμενο (τίτλος/περιγραφή).
-Θα χτίσουμε baseline (TF-IDF + Ridge), μετά GBM/Transformer, και τελικό ensemble.
-Περιλαμβάνει REST API (FastAPI) & mini UI (Streamlit).
+This project implements an **end-to-end pipeline** for predicting product prices on the **Mercari** dataset.  
+It combines **traditional ML models** (Ridge, SGD) with a **fine-tuned LLaMA LLM** using a **stacking ensemble**.
 
-## Γρήγορα βήματα (θα συμπληρωθούν)
-1) `conda activate project`
-2) Εκπαίδευση (baseline): `python -m src.train`  _(θα προστεθεί)_
-3) API: `uvicorn api.app:app --reload`  → `http://127.0.0.1:8000/docs`
-4) UI: `streamlit run app/streamlit_app.py`
+---
 
-## Δομή φακέλων
-- `src/` κώδικας λογικής (data, features, models, train)
-- `api/` FastAPI app
-- `app/` Streamlit UI
-- `data/` τοπικά δεδομένα (εκτός git)
-- `models/` αποθηκευμένα μοντέλα (εκτός git)
-- `notebooks/` EDA
+## 📊 Dataset
+We use the [Mercari Price Suggestion Challenge dataset](https://www.kaggle.com/c/mercari-price-suggestion-challenge).  
+From the dataset we use:
+- `title` → product title  
+- `description` → product description  
+- `price` → actual target price  
+
+---
+
+## ⚙️ Pipeline
+
+1. **Preprocessing**  
+   - Text cleaning (`basic_clean`).  
+   - Concatenation of title + description into a single feature text.  
+
+2. **Base Models**  
+   - **Ridge Regression** with TF-IDF features.  
+   - **SGD Regressor** with TF-IDF features.  
+   - **LLaMA 3.2 1B** (LoRA fine-tuned on 5k Mercari samples).  
+     - Fine-tuned model is available on Hugging Face Hub:  
+       👉 [`Paris7vog/llama1b-mercari-finetuned-5k`](https://huggingface.co/Paris7vog/llama1b-mercari-finetuned-5k)
+
+   ⚠️ Note: Fine-tuning was performed on a **small subset (5k rows)**, so the LLM predictions are not production-grade but serve as a demonstration.
+
+3. **Ensemble Learning (Stacking)**  
+   - Split dataset into Train / Validation / Test (60/20/20).  
+   - Generate predictions from Ridge, SGD, and Fine-tuned LLM on the validation set.  
+   - Train a **Linear Regression meta-model** to learn weights (`ridge`, `sgd`, `llm`).  
+   - Final ensemble prediction is a weighted average of the three models.
+
+4. **Evaluation**  
+   - Compute **RMSE** and **MAE** for each base model and the ensemble.  
+   - Save results into `ensemble_weights.json`.
+
+---
+
+## 🚀 Fine-tuning LLaMA
+Fine-tuning was done using **LoRA** (parameter-efficient fine-tuning) on a subset of 5k Mercari samples.  
+- Base model: `meta-llama/Llama-3.2-1B`  
+- Frameworks: `transformers`, `peft`, `datasets`, `torch`  
+- Trainable parameters: ~0.07% of total model size  
+
+The fine-tuned model and tokenizer were pushed to Hugging Face Hub:  
+```python
+model.push_to_hub("Paris7vog/llama1b-mercari-finetuned-5k")
+tokenizer.push_to_hub("Paris7vog/llama1b-mercari-finetuned-5k")
+
